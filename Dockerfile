@@ -1,6 +1,6 @@
 FROM php:8.2-cli
 
-# Cài đặt các thư viện hệ thống cần thiết
+# Cài đặt các thư viện hệ thống
 RUN apt-get update && apt-get install -y \
     libpng-dev \
     libonig-dev \
@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y \
     git \
     curl
 
-# Cài đặt PHP extensions cho Laravel
+# Cài đặt PHP extensions
 RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
 
 # Cài đặt Composer
@@ -22,9 +22,9 @@ COPY . .
 # Cài đặt dependencies
 RUN composer install --no-dev --optimize-autoloader
 
-# Cấp quyền cho storage và cache (Quan trọng để không bị lỗi 500)
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+# Cấp quyền cho Laravel (Fix lỗi 500 do Permission)
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache && \
+    chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Khởi chạy server
-# Lưu ý: Railway cấp PORT qua biến môi trường, ta dùng biến $PORT
-CMD php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
+# Lệnh khởi chạy: Tự động Migrate rồi mới chạy Serve
+CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
