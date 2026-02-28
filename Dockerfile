@@ -27,4 +27,7 @@ RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cac
     chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
 # Lệnh khởi chạy: Tự động Migrate rồi mới chạy Serve
-CMD php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
+# ... các phần trên giữ nguyên ...
+
+# Lệnh khởi chạy: Xóa cache -> Migrate -> Chạy server
+CMD php artisan config:clear && php artisan cache:clear && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
